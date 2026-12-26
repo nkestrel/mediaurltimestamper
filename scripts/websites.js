@@ -192,18 +192,14 @@ const websites = [
     }],
     getTimeAndDuration: function() {
       let result = {};
-      // Location path must match audio being played, use micro player path to match up
-      let microPlayer = document.getElementsByClassName("micro-player")[0];
-      if (microPlayer) {
-        let current = microPlayer.getElementsByClassName("gotocurrent")[0];
-        if (current && current.pathname == window.location.pathname) {
-          let contentLayer = document.getElementsByClassName("content-layer")[0];
-          if (contentLayer) {
-            let timeString = getTimeString(contentLayer, "sm2_position");
-            let durationString = getTimeString(contentLayer, "sm2_total");
-            result.timeSec = convertTimeStringToSec(timeString);
-            result.durationSec = convertTimeStringToSec(durationString);
-          }
+      // Location path must match audio being played
+      let track = document.querySelector("li.sm2_playing[data-detail], li.sm2_paused[data-detail]");
+      if (track && track.dataset.detail == window.location.pathname) {
+        // Current time is shown as "10:06 / 1:00:46"
+        let time = track.querySelector("[data-player-time]");
+        if (time && time.textContent.includes("/")) {
+          result.timeSec = convertTimeStringToSec(time.textContent.split("/")[0]);
+          result.durationSec = Number(track.dataset.duration);
         }
       }
       return result;
